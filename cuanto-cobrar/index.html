@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>¿Cuánto cobrar por un proyecto de IA? · Calculadora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#09090b; --bg2:#101013; --card:#141417; --line:#26262b;
+    --ink:#f4f4f5; --mut:#a1a1aa; --mut2:#71717a;
+    --amber:#fbbf24; --amber2:#f59e0b; --emer:#34d399; --emer2:#10b981;
+    --shadow:0 20px 60px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    background-image:
+      radial-gradient(900px 500px at 12% -8%, rgba(245,158,11,.10), transparent 60%),
+      radial-gradient(800px 500px at 95% 0%, rgba(16,185,129,.08), transparent 55%);
+    color:var(--ink);
+    font-family:'Sora',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    line-height:1.5; padding:22px 16px 60px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:18px}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 14px var(--amber)}
+  h1{font-size:clamp(26px,6vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.08}
+  h1 em{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:500;color:var(--amber)}
+  .sub{color:var(--mut);margin-top:12px;font-size:clamp(14px,3.6vw,16px);max-width:54ch}
+  .sub b{color:var(--ink);font-weight:600}
+
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));
+    border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:var(--shadow)}
+  .step{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber2);
+    letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+  .qlabel{font-size:16px;font-weight:600;margin-bottom:12px}
+  .qlabel .hint{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:3px}
+  .block{margin-bottom:22px}
+  .block:last-child{margin-bottom:0}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{appearance:none;cursor:pointer;border:1px solid var(--line);background:#1a1a1e;
+    color:var(--mut);border-radius:11px;padding:11px 14px;font-family:inherit;font-size:14.5px;
+    font-weight:500;transition:.14s;flex:1 1 auto;min-width:max-content;text-align:center}
+  .chip:hover{border-color:#3a3a42;color:var(--ink)}
+  .chip.active{background:rgba(245,158,11,.14);border-color:var(--amber2);color:#fde68a;font-weight:600}
+  .tabs .chip{padding:14px 16px;font-size:15.5px;font-weight:600;flex:1 1 0}
+  .tabs .chip.active{background:rgba(16,185,129,.14);border-color:var(--emer2);color:#a7f3d0}
+
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);
+    background:#1a1a1e;color:var(--ink);font-size:22px;cursor:pointer;font-family:inherit;line-height:1}
+  .stepper button:active{background:#26262b}
+  .stepper .val{font-family:'IBM Plex Mono',monospace;font-size:20px;min-width:28px;text-align:center}
+  .stepper .cap{color:var(--mut);font-size:13px}
+
+  .field{position:relative}
+  .field .pre{position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    color:var(--mut2);font-family:'IBM Plex Mono',monospace;font-size:16px}
+  input[type=number]{width:100%;background:#1a1a1e;border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:17px;padding:13px 14px 13px 38px;
+    outline:none;transition:.14s}
+  input[type=number]:focus{border-color:var(--amber2)}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
+
+  /* resultado */
+  .result{background:
+      radial-gradient(120% 140% at 0% 0%, rgba(16,185,129,.16), transparent 55%),
+      linear-gradient(180deg,#111513,#0d100f);
+    border:1px solid #1f3a30;border-radius:18px;padding:22px;margin-top:18px;box-shadow:var(--shadow)}
+  .result .lab{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--emer);font-weight:600}
+  .price{font-size:clamp(32px,9vw,52px);font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;color:#ecfdf5}
+  .price .cur{font-size:.5em;color:var(--emer);font-weight:600;vertical-align:.18em;margin-right:4px}
+  .price small{font-family:'IBM Plex Mono',monospace;font-size:.32em;color:var(--mut);font-weight:500}
+  .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .rbox{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:13px;padding:13px}
+  .rbox .k{font-size:12px;color:var(--mut);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
+  .rbox .v{font-size:19px;font-weight:700;margin-top:4px;font-family:'IBM Plex Mono',monospace}
+  .rbox .v small{font-size:12px;color:var(--mut);font-weight:400;font-family:'Sora',sans-serif}
+  .rbox.amber .v{color:var(--amber)}
+  .rbox.emer .v{color:var(--emer)}
+
+  .notes{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+  .note{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);
+    background:rgba(255,255,255,.025);border:1px solid var(--line);border-left:3px solid var(--amber2);
+    border-radius:10px;padding:11px 13px}
+  .note.win{border-left-color:var(--emer2)}
+  .note b{color:var(--ink);font-weight:600}
+  .note .ic{flex:0 0 auto;font-size:15px;line-height:1.4}
+
+  .quote{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:clamp(16px,4.4vw,21px);
+    color:#e7e5e4;line-height:1.45;margin-top:24px;padding:18px 20px;border-left:3px solid var(--amber);
+    background:linear-gradient(90deg,rgba(245,158,11,.06),transparent)}
+  .quote span{display:block;font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:12px;
+    color:var(--mut);margin-top:10px;letter-spacing:.04em}
+
+  details{margin-top:18px;border:1px solid var(--line);border-radius:13px;background:var(--bg2);overflow:hidden}
+  summary{cursor:pointer;padding:14px 16px;font-size:14px;font-weight:600;color:var(--mut);list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:'＋';float:right;color:var(--amber2)}
+  details[open] summary::after{content:'－'}
+  .det{padding:0 16px 16px;font-size:13.5px;color:var(--mut);line-height:1.6}
+  .det b{color:var(--ink)} .det code{font-family:'IBM Plex Mono',monospace;color:var(--amber);font-size:12.5px}
+
+  footer{text-align:center;color:var(--mut2);font-size:12.5px;margin-top:30px;line-height:1.7}
+  footer b{color:var(--mut)}
+
+  @media(min-width:640px){
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+    .two .block{margin-bottom:8px}
+  }
+  @media(max-width:380px){ .rgrid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <noscript>
+    <div style="background:#7f1d1d;color:#fff;padding:14px 16px;border-radius:11px;margin-bottom:18px;font-size:14px;line-height:1.5">
+      Esta calculadora necesita JavaScript. Si la abriste desde WhatsApp y los botones no responden, tocá <b>los tres puntos (⋮)</b> arriba a la derecha → <b>"Abrir en el navegador"</b> (Chrome o Safari).
+    </div>
+  </noscript>
+
+  <div class="brand"><span class="dot"></span> Basdonax AI · Coaching</div>
+  <h1>¿Cuánto cobrar por un <em>proyecto de IA</em>?</h1>
+  <p class="sub">La calculadora del coaching. Cobrás por <b>lo que le das al cliente</b>, no por las horas. Te tira un rango, tu piso y el chequeo de valor — para que <b>no te regales</b>.</p>
+
+  <!-- TIPO DE SERVICIO -->
+  <div class="card">
+    <div class="step">Tipo de servicio</div>
+    <div class="chips tabs" data-group="servicio">
+      <button class="chip active" data-value="desarrollo">Le armo la solución<br><small style="font-weight:400;color:var(--mut)">desarrollo (hecho por vos)</small></button>
+      <button class="chip" data-value="consultoria">Lo acompaño 6 meses<br><small style="font-weight:400;color:var(--mut)">consultoría (con el equipo)</small></button>
+    </div>
+  </div>
+
+  <!-- DESARROLLO -->
+  <div class="card" id="panel-desarrollo">
+    <div class="step">El proyecto</div>
+
+    <div class="block">
+      <div class="qlabel">¿Qué le armás?</div>
+      <div class="chips" data-group="tipo">
+        <button class="chip active" data-value="chatbot">Chatbot / agente WhatsApp-web</button>
+        <button class="chip" data-value="automatizacion">Automatización (n8n)</button>
+        <button class="chip" data-value="voz">Agente de voz</button>
+        <button class="chip" data-value="cerebro">Dashboard / cerebro digital</button>
+        <button class="chip" data-value="otro">Otro</button>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="block">
+        <div class="qlabel">¿A medida o reutilizable?</div>
+        <div class="chips" data-group="medida">
+          <button class="chip" data-value="no">Reutilizo algo que ya tengo</button>
+          <button class="chip active" data-value="si">Lo hago desde cero, a medida</button>
+        </div>
+      </div>
+      <div class="block">
+        <div class="qlabel">¿Estás anichado?</div>
+        <div class="chips" data-group="nicho">
+          <button class="chip active" data-value="no">Hago de todo</button>
+          <button class="chip" data-value="si">Soy especialista en este nicho</button>
+        </div>
+      </div>
+      <div class="block">
+        <div class="qlabel">Tamaño del cliente</div>
+        <div class="chips" data-group="tamano">
+          <button class="chip active" data-value="chico">Chico / emprendedor</button>
+          <button class="chip" data-value="mediano">Pyme mediana</button>
+          <button class="chip" data-value="corporate">Empresa grande</button>
+        </div>
+      </div>
+      <div class="block">
+        <div class="qlabel">¿Dónde está?</div>
+        <div class="chips" data-group="region">
+          <button class="chip active" data-value="latam">LATAM</button>
+          <button class="chip" data-value="espana">España</button>
+          <button class="chip" data-value="eeuu">EE.UU.</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="qlabel">Funcionalidades extra
+        <span class="hint">Integraciones, web scraping, varias bases de datos… cada una suma.</span>
+      </div>
+      <div class="stepper" data-stepper="extras">
+        <button data-d="-1">−</button>
+        <span class="val" id="extras-val">0</span>
+        <button data-d="1">＋</button>
+        <span class="cap">extra(s)</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="qlabel">¿Lleva mantenimiento / soporte?
+        <span class="hint">Cobralo SIEMPRE y aparte. Tu trabajo vale.</span>
+      </div>
+      <div class="chips" data-group="mant">
+        <button class="chip active" data-value="no">Sin soporte</button>
+        <button class="chip" data-value="normal">Sí, volumen normal</button>
+        <button class="chip" data-value="alto">Sí, alto volumen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSULTORÍA -->
+  <div class="card" id="panel-consultoria" style="display:none">
+    <div class="step">El acompañamiento (6 meses)</div>
+    <div class="two">
+      <div class="block">
+        <div class="qlabel">Tamaño de la empresa</div>
+        <div class="chips" data-group="empresa">
+          <button class="chip active" data-value="chica">Chica (hasta ~10)</button>
+          <button class="chip" data-value="mediana">Mediana (~10-30)</button>
+          <button class="chip" data-value="grande">Grande (30+)</button>
+        </div>
+      </div>
+      <div class="block">
+        <div class="qlabel">¿Dónde está?</div>
+        <div class="chips" data-group="regionc">
+          <button class="chip active" data-value="latam">LATAM</button>
+          <button class="chip" data-value="espana">España</button>
+          <button class="chip" data-value="eeuu">EE.UU.</button>
+        </div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:4px"><span class="ic">📐</span><div>La escala de comodidad de Facu: <b>1.000 ya es tranca · 1.500-2.000 chill · 3.000 normal · 4.000-5.000 ya pesa</b>. EE.UU. o empresa grande escala mucho más arriba.</div></div>
+  </div>
+
+  <!-- VALOR (ancla) -->
+  <div class="card">
+    <div class="step">El chequeo de valor · lo más importante</div>
+    <div class="qlabel">¿Cuánto le ahorra o le genera por mes? (USD)
+      <span class="hint">Horas de gente que libera, ventas que suma, plata que deja de perder. Si no sabés, preguntáselo. <b>Acá se decide el precio.</b></span>
+    </div>
+    <div class="field">
+      <span class="pre">$</span>
+      <input type="number" id="valor" inputmode="numeric" placeholder="0" min="0" step="100">
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="result" id="result">
+    <div class="lab">Precio sugerido</div>
+    <div class="price" id="price"><span class="cur">USD</span>—</div>
+    <div class="rgrid">
+      <div class="rbox amber"><div class="k">Tu piso</div><div class="v" id="piso">—<br><small>no bajes de acá</small></div></div>
+      <div class="rbox" id="mantbox"><div class="k">Mantenimiento</div><div class="v" id="mant">—</div></div>
+    </div>
+    <div class="notes" id="notes"></div>
+  </div>
+
+  <blockquote class="quote" id="quote">
+    Vos no cobrás lo que implementás. Cobrás lo que le va a dar al cliente — sobre todo lo que le ahorra.
+    <span>— Facu, en una 1 a 1 del coaching</span>
+  </blockquote>
+
+  <details>
+    <summary>Cómo se calcula esto (sin humo)</summary>
+    <div class="det">
+      Arranca de un <b>precio base por tipo de proyecto</b> y de ahí <b>sube o baja</b> según: a medida vs reutilizable, si estás anichado, tamaño del cliente, región/país, y funcionalidades extra. Eso te da el <b>rango</b>.<br><br>
+      El <b>chequeo de valor</b> es el que manda: si el proyecto le ahorra o le genera mucho, el precio se ancla en eso (una fracción de lo que gana en un año), no en tus horas. Por eso, si cobrás muy poco para el valor que das, te avisa que <b>estás dejando plata en la mesa</b>.<br><br>
+      El <b>mantenimiento</b> va siempre aparte, mensual. El costo del servidor (~<code>$60-100/mes</code>) es un insumo, no es tu ganancia.<br><br>
+      <b>Los números base son editables.</b> Son los rangos que aparecen una y otra vez en las llamadas (chatbot ~$2.000, mantenimiento $300-500/mes, consultoría 6 meses $3.000-5.000), pero ajustá la calculadora a tu realidad. Es una guía para no improvisar, no un dogma.
+    </div>
+  </details>
+
+  <footer>
+    <b>Basdonax AI</b> · Calculadora interna del coaching<br>
+    Regla de oro: antes de tirar el número, preguntale cuánto tiene pensado invertir.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var state={ servicio:'desarrollo', tipo:'chatbot', medida:'si', nicho:'no',
+              tamano:'chico', region:'latam', extras:0, mant:'no',
+              empresa:'chica', regionc:'latam', valor:0 };
+
+  var BASE={ chatbot:2000, automatizacion:1500, voz:2500, cerebro:2500, otro:2000 };
+  var MULT_TAM={ chico:1, mediano:1.4, corporate:2 };
+  var MULT_REG={ latam:1, espana:1.3, eeuu:2 };
+  var BASE_CONS={ chica:3000, mediana:4000, grande:5000 };
+  var MULT_REGC={ latam:1, espana:1.2, eeuu:3 };
+
+  function r100(x){ return Math.round(x/100)*100; }
+  function fmt(x){ return x.toLocaleString('es-AR'); }
+
+  // chips
+  document.querySelectorAll('.chips').forEach(function(g){
+    var key=g.getAttribute('data-group');
+    g.addEventListener('click',function(e){
+      var b=e.target.closest('.chip'); if(!b) return;
+      g.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active');});
+      b.classList.add('active'); state[key]=b.getAttribute('data-value');
+      if(key==='servicio') togglePanels();
+      render();
+    });
+  });
+  // stepper
+  document.querySelectorAll('[data-stepper]').forEach(function(s){
+    var key=s.getAttribute('data-stepper');
+    s.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      var d=parseInt(b.getAttribute('data-d'),10);
+      state[key]=Math.max(0,Math.min(8,state[key]+d));
+      document.getElementById('extras-val').textContent=state[key];
+      render();
+    });
+  });
+  // valor
+  document.getElementById('valor').addEventListener('input',function(e){
+    state.valor=Math.max(0,parseFloat(e.target.value)||0); render();
+  });
+
+  function togglePanels(){
+    document.getElementById('panel-desarrollo').style.display = state.servicio==='desarrollo'?'':'none';
+    document.getElementById('panel-consultoria').style.display = state.servicio==='consultoria'?'':'none';
+  }
+
+  function render(){
+    var notes=[]; var price, bajo, alto, piso, mantTxt='—';
+
+    if(state.servicio==='consultoria'){
+      var b=BASE_CONS[state.empresa]*MULT_REGC[state.regionc];
+      bajo=r100(b*0.85); alto=r100(b*1.2); piso=Math.max(1500,r100(b*0.8));
+      document.getElementById('mantbox').style.display='none';
+      notes.push(['📈','Es un programa de <b>6 meses</b>. Cobralo por la transformación del equipo, no por reunión.']);
+      notes.push(['🇺🇸','Si es EE.UU. o una empresa grande, esto escala fuerte — no te ancles en precios de LATAM.']);
+    } else {
+      document.getElementById('mantbox').style.display='';
+      var m=1;
+      m*= state.medida==='si'?1.3:1;
+      m*= state.nicho==='si'?1.2:1;
+      m*= MULT_TAM[state.tamano];
+      m*= MULT_REG[state.region];
+      m*= (1+state.extras*0.15);
+      price=BASE[state.tipo]*m;
+      bajo=r100(price*0.85); alto=r100(price*1.15); piso=Math.max(1000,r100(price*0.8));
+
+      // mantenimiento
+      if(state.mant==='no'){
+        mantTxt='<span style="color:var(--mut)">—</span>';
+        notes.push(['🔧','¿De verdad no lleva soporte? Si lo va a usar en serio, <b>cobrá mantenimiento aparte</b>. Tu trabajo vale.']);
+      } else {
+        var fee = state.mant==='alto'?450:300;
+        mantTxt = '$'+fmt(fee)+'<small> /mes</small>';
+        notes.push(['🔁','Mantenimiento <b>$'+fmt(fee)+'/mes</b>, aparte. El servidor (~$60-100) es insumo, no tu ganancia.']);
+      }
+      if(state.tamano==='corporate') notes.push(['🏢','Cliente grande: tenés permiso para cobrar bastante más. No te achiques.']);
+    }
+
+    // chequeo de valor (aplica a ambos)
+    if(state.valor>0){
+      var anual=state.valor*12;
+      var techo=r100(anual*0.15);
+      var meses=(alto/state.valor);
+      var mesesTxt = meses<1 ? 'menos de 1 mes' : ('~'+Math.round(meses)+' mes'+(Math.round(meses)===1?'':'es'));
+      notes.push(['💡','Le ahorrás/generás <b>~$'+fmt(anual)+'/año</b>. A este precio lo recupera en <b>'+mesesTxt+'</b>.']);
+      if(techo>alto){
+        bajo=Math.max(bajo, r100(techo*0.7)); alto=Math.max(alto, techo);
+        notes.unshift(['win','💰','Estás dejando plata en la mesa. El valor banca cobrar hasta <b>~$'+fmt(techo)+'</b> y sigue siendo una ganga para el cliente.']);
+      } else if(meses<2){
+        notes.push(['win','✅','Lo recupera carísimo rápido → tenés margen de sobra para pedir más.']);
+      }
+    } else {
+      notes.push(['❓','Cargá cuánto le ahorra/genera al cliente. <b>Ahí se define el precio de verdad</b>, no en tus horas.']);
+    }
+
+    // pintar
+    document.getElementById('price').innerHTML='<span class="cur">USD</span>'+fmt(bajo)+' <small>– '+fmt(alto)+'</small>';
+    document.getElementById('piso').innerHTML='$'+fmt(piso)+'<br><small>no bajes de acá</small>';
+    document.getElementById('mant').innerHTML=mantTxt;
+
+    var html='';
+    notes.forEach(function(n){
+      if(n.length===3){ html+='<div class="note win"><span class="ic">'+n[1]+'</span><div>'+n[2]+'</div></div>'; }
+      else { html+='<div class="note"><span class="ic">'+n[0]+'</span><div>'+n[1]+'</div></div>'; }
+    });
+    document.getElementById('notes').innerHTML=html;
+  }
+
+  togglePanels(); render();
+})();
+</script>
+</body>
+</html>
